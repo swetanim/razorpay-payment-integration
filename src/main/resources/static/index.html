@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Payment Demo</title>
+</head>
+<body>
+
+<h2>Razorpay Payment Demo</h2>
+
+<button onclick="payNow()">Pay ₹10</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+
+    async function payNow() {
+
+        try {
+
+            // Create Order from Spring Boot
+            const orderResponse = await fetch("/api/payment/create-order");
+
+            if (!orderResponse.ok) {
+                throw new Error("Failed to create order");
+            }
+
+            const order = await orderResponse.json();
+
+            var options = {
+
+                key: "rzp_test_TEczyYSUiXoNrW",
+
+                amount: order.amount,
+
+                currency: order.currency,
+
+                name: "Vepcon Training Demo",
+
+                description: "Razorpay Spring Boot Payment",
+
+                order_id: order.id,
+
+                handler: async function (response) {
+
+                    alert("Payment Successful!");
+
+                    try {
+
+                        const verifyResponse = await fetch("/api/payment/verify-payment", {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                razorpay_payment_id: response.razorpay_payment_id,
+
+                                razorpay_order_id: response.razorpay_order_id,
+
+                                razorpay_signature: response.razorpay_signature,
+
+                                customerName: "Sweta",
+
+                                customerEmail: "swetanim3@gmail.com",
+
+                                amount: 10
+
+                            })
+
+                        });
+
+                        const result = await verifyResponse.text();
+
+                        alert(result);
+
+                    } catch (err) {
+                        console.error(err);
+                        alert("Payment successful but verification failed.");
+                    }
+
+                },
+
+                prefill: {
+
+                    name: "Sweta",
+
+                    email: "swetanim3@gmail.com",
+
+                    contact: "9999999999"
+
+                },
+
+                theme: {
+                    color: "#3399cc"
+                }
+
+            };
+
+            var rzp = new Razorpay(options);
+
+            rzp.open();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Unable to start payment.");
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
